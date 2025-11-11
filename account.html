@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile - Nexza Store</title>
+    <link rel="stylesheet" href="account.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Ultra Level Banner (Only for Admin) -->
+    <div id="ultra-level-banner" class="ultra-level-banner" style="display: none;">
+        <div class="ultra-particles"></div>
+        <div class="ultra-content">
+            <div class="ultra-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2l3 7 7-3-3 8h-14l-3-8 7 3z"/>
+                    <rect x="4" y="18" width="16" height="3" rx="1"/>
+                </svg>
+            </div>
+            <h1 class="ultra-title">ULTRA LEVEL</h1>
+            <p class="ultra-subtitle">Administrator Access</p>
+        </div>
+    </div>
+
+    <!-- Main Profile Container -->
+    <div id="profile-container" class="profile-container" style="display: none;">
+        <!-- Header -->
+        <header class="profile-header">
+            <button id="back-btn" class="back-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                Back
+            </button>
+            <h1>Profile</h1>
+            <button id="logout-profile-btn" class="logout-btn">Logout</button>
+        </header>
+
+        <!-- Profile Content -->
+        <div class="profile-content">
+            <!-- Profile Card -->
+            <div class="profile-card">
+                <div class="profile-avatar">
+                    <div class="avatar-circle" id="avatar-circle">
+                        <span id="avatar-initial">U</span>
+                    </div>
+                    <div id="admin-badge-container"></div>
+                </div>
+                
+                <div class="profile-info">
+                    <div class="profile-name-section">
+                        <h2 id="profile-name">Loading...</h2>
+                        <div id="profile-role-badge"></div>
+                    </div>
+                    <p id="profile-email" class="profile-email">Loading...</p>
+                    <div class="profile-meta">
+                        <span id="profile-created">Member since: Loading...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Details Section -->
+            <div class="details-section">
+                <h3>Account Details</h3>
+                
+                <div class="detail-item">
+                    <label>Full Name</label>
+                    <div class="detail-value">
+                        <span id="detail-name">Loading...</span>
+                        <button class="edit-btn" data-field="name">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="detail-item">
+                    <label>Email Address</label>
+                    <div class="detail-value">
+                        <span id="detail-email">Loading...</span>
+                    </div>
+                </div>
+
+                <div class="detail-item">
+                    <label>User ID</label>
+                    <div class="detail-value">
+                        <span id="detail-uid" class="monospace">Loading...</span>
+                    </div>
+                </div>
+
+                <div class="detail-item">
+                    <label>Account Status</label>
+                    <div class="detail-value">
+                        <span id="detail-status" class="status-badge">Active</span>
+                    </div>
+                </div>
+
+                <div class="detail-item">
+                    <label>Account Created</label>
+                    <div class="detail-value">
+                        <span id="detail-created-full">Loading...</span>
+                    </div>
+                </div>
+
+                <div class="detail-item">
+                    <label>Last Login</label>
+                    <div class="detail-value">
+                        <span id="detail-last-login">Just now</span>
+                    </div>
+                </div>
+
+                <div class="detail-item">
+                    <label>Role & Permissions</label>
+                    <div class="detail-value">
+                        <span id="detail-role">Standard User</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Only Section -->
+            <div id="admin-only-section" class="details-section" style="display: none;">
+                <h3>Admin Tools</h3>
+                
+                <div class="admin-actions">
+                    <button class="admin-action-btn" id="manage-users-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                        Manage Users
+                    </button>
+                    <button class="admin-action-btn" id="view-tickets-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                        </svg>
+                        View Support Tickets
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="edit-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Edit Name</h3>
+                <button class="close-modal" id="close-edit-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <label id="edit-label">Full Name</label>
+                <input type="text" id="edit-input" placeholder="Enter new name" maxlength="50">
+            </div>
+            <div class="modal-footer">
+                <button class="cancel-btn" id="cancel-edit-btn">Cancel</button>
+                <button class="save-btn" id="save-edit-btn">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loader"></div>
+        <p>Loading profile...</p>
+    </div>
+
+    <script type="module" src="account.js"></script>
+</body>
+</html>

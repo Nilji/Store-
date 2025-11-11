@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow authenticated users to read and write their own user document
+    match /users/{userId} {
+      // Allow anyone to read user documents (for admin dashboard)
+      allow read: if request.auth != null;
+      
+      // Allow users to create their own document
+      allow create: if request.auth != null && request.auth.uid == userId;
+      
+      // Allow users to update their own document
+      allow update: if request.auth != null && request.auth.uid == userId;
+      
+      // Only admin can update any user (for ban/unban)
+      allow update: if request.auth != null && request.auth.token.email == 'rijanjoshi66@gmail.com';
+      
+      // Only admin can delete users
+      allow delete: if request.auth != null && request.auth.token.email == 'rijanjoshi66@gmail.com';
+    }
+    
+    // Default deny all other collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
