@@ -63,9 +63,12 @@ onAuthStateChanged(auth, user => {
         viewAccountBtn.style.display = 'block';
         
         // Load user tickets, live chats, and all users
-        loadUserTickets(user.uid);
-        loadUserLiveChats(user.uid);
-        loadAllUsers();
+        // Delay slightly to ensure DOM is ready
+        setTimeout(() => {
+            loadUserTickets(user.uid);
+            loadUserLiveChats(user.uid);
+            loadAllUsers();
+        }, 100);
     } else {
         // User is logged out
         authModal.classList.add('show');
@@ -289,7 +292,8 @@ navLinks.forEach(link => {
         const targetId = link.getAttribute('href').substring(1);
         
         document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
-        document.getElementById(targetId).classList.add('active');
+        const targetPage = document.getElementById(targetId);
+        targetPage.classList.add('active');
         
         document.querySelectorAll('.nav-link').forEach(nav => nav.classList.remove('active'));
         link.classList.add('active');
@@ -297,6 +301,14 @@ navLinks.forEach(link => {
         // Close mobile menu
         mobileNav.classList.remove('active');
         drawerOverlay.classList.remove('active');
+        
+        // Reload data when switching to support tab
+        if (targetId === 'support') {
+            const user = auth.currentUser;
+            if (user) {
+                loadUserTickets(user.uid);
+            }
+        }
     });
 });
 
@@ -401,29 +413,76 @@ supportForm?.addEventListener('submit', async (e) => {
 });
 
 function loadUserTickets(userId) {
-    if (!userTicketsList) return;
+    if (!userTicketsList) {
+        console.error('userTicketsList element not found');
+        return;
+    }
     
     userTicketsList.innerHTML = '<p style="text-align: center; padding: 20px;">Loading tickets...</p>';
     
+    // Try the full query first
+    loadUserTicketsWithQuery(userId, true);
+}
+
+function loadUserTicketsWithQuery(userId, useOrderBy = true) {
     const ticketsRef = collection(db, 'supportTickets');
-    const q = query(ticketsRef, where('userId', '==', userId), where('status', '!=', 'closed'), orderBy('status'), orderBy('createdAt', 'desc'));
+    let q;
+    
+    if (useOrderBy) {
+        q = query(ticketsRef, where('userId', '==', userId), orderBy('createdAt', 'desc'));
+    } else {
+        q = query(ticketsRef, where('userId', '==', userId));
+    }
     
     onSnapshot(q, (snapshot) => {
         userTicketsList.innerHTML = '';
         
         if (snapshot.empty) {
-            userTicketsList.innerHTML = '<p style="text-align: center; padding: 40px; color: #999; font-size: 1.1em;">No tickets received yet</p>';
+            userTicketsList.innerHTML = '<p style="text-align: center; padding: 40px; color: #999; font-size: 1.1em;">No tickets are created</p>';
             return;
         }
         
+        // Convert snapshot to array and sort by createdAt if not using orderBy
+        let tickets = [];
         snapshot.forEach((docSnap) => {
             const ticket = docSnap.data();
+            ticket.id = docSnap.id;
+            tickets.push(ticket);
+        });
+        
+        // If not using orderBy, sort manually
+        if (!useOrderBy) {
+            tickets.sort((a, b) => {
+                const dateA = a.createdAt?.toDate() || new Date(0);
+                const dateB = b.createdAt?.toDate() || new Date(0);
+                return dateB - dateA;
+            });
+        }
+        
+        tickets.forEach((ticket) => {
             const ticketItem = createUserTicketElement(ticket);
             userTicketsList.appendChild(ticketItem);
         });
     }, (error) => {
         console.error('Error loading tickets:', error);
-        userTicketsList.innerHTML = '<p style="color: red; text-align: center;">Error loading tickets</p>';
+        console.error('Error code:', error.code);
+        console.error('Error message:', error.message);
+        
+        // If the error is due to missing index and we were using orderBy, try without orderBy
+        if (error.code === 'failed-precondition' && useOrderBy) {
+            console.log('Trying query without orderBy...');
+            loadUserTicketsWithQuery(userId, false);
+            return;
+        }
+        
+        let errorMessage = 'Error loading tickets. Please try refreshing the page.';
+        if (error.code === 'failed-precondition') {
+            errorMessage = 'Missing index. Please refresh the page to create the required index.';
+        } else if (error.code === 'permission-denied') {
+            errorMessage = 'Permission denied. Please try logging out and back in.';
+        }
+        
+        userTicketsList.innerHTML = `<p style="color: red; text-align: center;">${errorMessage}</p>`;
     });
 }
 

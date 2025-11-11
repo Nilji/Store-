@@ -46,22 +46,10 @@
     <div id="app" style="display: none;">
         <header>
             <div class="header-container">
-                <div class="logo-container">
-                    <img src="logo.png" alt="Nexza Store Logo" class="logo">
-                    <h1>Nexza Store</h1>
-                </div>
-                <nav class="desktop-nav">
-                    <a href="#home" class="nav-link active">Home</a>
-                    <a href="#support" class="nav-link">Support</a>
-                    <a href="#live-chat" class="nav-link">Live Chat</a>
-                    <a href="#total-users" class="nav-link">Total Users</a>
-                </nav>
                 <div class="mobile-menu">
                     <button id="mobile-menu-btn" class="mobile-menu-toggle">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="5" r="1" fill="currentColor"/>
-                            <circle cx="12" cy="12" r="1" fill="currentColor"/>
-                            <circle cx="12" cy="19" r="1" fill="currentColor"/>
+                            <path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round"/>
                         </svg>
                     </button>
                     <nav class="mobile-nav" id="mobile-nav-drawer">
@@ -76,6 +64,16 @@
                     </nav>
                     <div class="drawer-overlay" id="drawer-overlay"></div>
                 </div>
+                <div class="logo-container">
+                    <img src="logo.png" alt="Nexza Store Logo" class="logo">
+                    <h1>Nexza Store</h1>
+                </div>
+                <nav class="desktop-nav">
+                    <a href="#home" class="nav-link active">Home</a>
+                    <a href="#support" class="nav-link">Support</a>
+                    <a href="#live-chat" class="nav-link">Live Chat</a>
+                    <a href="#total-users" class="nav-link">Total Users</a>
+                </nav>
                 <div class="header-actions">
                     <button id="view-account-btn" class="view-account-btn" style="display: none;" title="View Your Account">👤</button>
                     <button id="profile-btn" class="profile-btn" style="display: none;">Profile</button>

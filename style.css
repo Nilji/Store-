@@ -173,6 +173,7 @@ header {
     align-items: center;
     max-width: 1200px;
     margin: 0 auto;
+    flex-wrap: wrap;
 }
 
 .logo-container {
@@ -238,6 +239,8 @@ h1 {
 /* --- Mobile Menu --- */
 .mobile-menu {
     position: relative;
+    order: -1; /* Push to the left */
+    margin-right: 10px;
 }
 
 .mobile-menu-toggle {
@@ -488,6 +491,62 @@ main {
     .nav-link {
         font-size: 0.95em;
         padding: 10px 15px;
+    }
+}
+
+@media (max-width: 767px) {
+    .mobile-menu {
+        display: block;
+    }
+}
+
+/* Mobile-specific styles */
+@media (max-width: 767px) {
+    .header-container {
+        padding: 0 10px;
+        flex-wrap: nowrap;
+    }
+    
+    .logo-container h1 {
+        font-size: 1.2em;
+    }
+    
+    .logo {
+        width: 40px;
+        height: 40px;
+        margin-right: 10px;
+    }
+    
+    .header-actions {
+        gap: 5px;
+    }
+    
+    .logout-btn, .profile-btn {
+        padding: 8px 12px;
+        font-size: 0.85em;
+    }
+    
+    main {
+        padding: 15px;
+    }
+    
+    .support-form-card, .my-tickets-section {
+        padding: 20px;
+    }
+    
+    .user-ticket-item {
+        padding: 15px;
+    }
+    
+    /* Ensure proper mobile menu positioning */
+    .mobile-menu {
+        align-self: center;
+    }
+    
+    .desktop-nav {
+        order: 4;
+        width: 100%;
+        margin-top: 10px;
     }
 }
 

@@ -580,28 +580,70 @@ async function loadSupportTickets() {
     
     supportTicketsList.innerHTML = '<p style="text-align: center; padding: 20px;">Loading tickets...</p>';
     
-    try {
-        const ticketsRef = collection(db, 'supportTickets');
-        const q = query(ticketsRef, where('status', '!=', 'closed'), orderBy('status'), orderBy('createdAt', 'desc'));
-        
-        onSnapshot(q, (snapshot) => {
-            supportTicketsList.innerHTML = '';
-            
-            if (snapshot.empty) {
-                supportTicketsList.innerHTML = '<p style="text-align: center; padding: 40px; color: #999; font-size: 1.1em;">No tickets received yet</p>';
-                return;
-            }
-            
-            snapshot.forEach((docSnap) => {
-                const ticket = docSnap.data();
-                const ticketItem = createTicketElement(docSnap.id, ticket);
-                supportTicketsList.appendChild(ticketItem);
-            });
-        });
-    } catch (error) {
-        console.error('Error loading tickets:', error);
-        supportTicketsList.innerHTML = '<p style="color: red;">Error loading tickets</p>';
+    // Try the full query first
+    loadSupportTicketsWithQuery(true);
+}
+
+function loadSupportTicketsWithQuery(useOrderBy = true) {
+    const ticketsRef = collection(db, 'supportTickets');
+    let q;
+    
+    if (useOrderBy) {
+        q = query(ticketsRef, where('status', '!=', 'closed'), orderBy('status'), orderBy('createdAt', 'desc'));
+    } else {
+        q = query(ticketsRef, where('status', '!=', 'closed'));
     }
+    
+    onSnapshot(q, (snapshot) => {
+        supportTicketsList.innerHTML = '';
+        
+        if (snapshot.empty) {
+            supportTicketsList.innerHTML = '<p style="text-align: center; padding: 40px; color: #999; font-size: 1.1em;">No tickets received yet</p>';
+            return;
+        }
+        
+        // Convert snapshot to array and sort by createdAt if not using orderBy
+        let tickets = [];
+        snapshot.forEach((docSnap) => {
+            const ticket = docSnap.data();
+            ticket.id = docSnap.id;
+            tickets.push(ticket);
+        });
+        
+        // If not using orderBy, sort manually
+        if (!useOrderBy) {
+            tickets.sort((a, b) => {
+                const dateA = a.createdAt?.toDate() || new Date(0);
+                const dateB = b.createdAt?.toDate() || new Date(0);
+                return dateB - dateA;
+            });
+        }
+        
+        tickets.forEach((ticket) => {
+            const ticketItem = createTicketElement(ticket.id, ticket);
+            supportTicketsList.appendChild(ticketItem);
+        });
+    }, (error) => {
+        console.error('Error loading tickets:', error);
+        console.error('Error code:', error.code);
+        console.error('Error message:', error.message);
+        
+        // If the error is due to missing index and we were using orderBy, try without orderBy
+        if (error.code === 'failed-precondition' && useOrderBy) {
+            console.log('Trying query without orderBy...');
+            loadSupportTicketsWithQuery(false);
+            return;
+        }
+        
+        let errorMessage = 'Error loading tickets. Please try refreshing the page.';
+        if (error.code === 'failed-precondition') {
+            errorMessage = 'Missing index. Please refresh the page to create the required index.';
+        } else if (error.code === 'permission-denied') {
+            errorMessage = 'Permission denied. Please try logging out and back in.';
+        }
+        
+        supportTicketsList.innerHTML = `<p style="color: red; text-align: center;">${errorMessage}</p>`;
+    });
 }
 
 function createTicketElement(ticketId, ticket) {
